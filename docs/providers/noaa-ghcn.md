@@ -24,6 +24,25 @@ The CSV has no units row, so the requested unit system is kept in the frame's
 See the [getting-started walkthrough](../getting-started.md) and
 [weather/streamflow example](https://usdata.dev/studies/weather-and-streamflow/).
 
+## Read precipitation zeros and blanks
+
+The Access Data Service omits per-element attributes by default. A numeric zero
+in `PRCP` can conceal a trace measurement. A blank cell has no reported value
+in that export. Keep it missing when counting dry days.
+
+For Seattle–Tacoma Airport (`USW00024233`), the service reports `0.0` mm on both
+10 and 11 April 2024. With `includeAttributes=true` on the direct
+[NCEI request](https://www.ncei.noaa.gov/support/access-data-service-api-user-documentation),
+the first field of `PRCP_ATTRIBUTES` is empty on 10 April and `T` (trace) on
+11 April. The package does not currently pass this option through.
+
+The service leaves `PRCP` blank on 24 and 25 April. In the headerless GHCN-Daily
+station archive, 24 April has a trace record and 25 April has no precipitation
+record. This [reproducible station-archive comparison](https://spreadsheettoapp.ai/case-studies/noaa-precipitation-coverage#check-the-flags)
+includes the source rows and conversion script. The station archive stores
+precipitation in tenths of a millimetre. The service's metric CSV is already in
+millimetres.
+
 --8<-- "_snippets/upstream-revisions.md"
 
 ## Metadata sources
